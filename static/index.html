@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YOLO Segmentation API Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            color: white;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .demo-sections {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        
+        .demo-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: transform 0.3s ease;
+        }
+        
+        .demo-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .demo-card h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #555;
+        }
+        
+        input, select, button {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s ease;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            margin-bottom: 10px;
+            transition: opacity 0.3s ease;
+        }
+        
+        button:hover {
+            opacity: 0.9;
+        }
+        
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .video-container {
+            position: relative;
+            background: #f5f5f5;
+            border-radius: 8px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+        
+        video, canvas {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+        
+        .status {
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+        
+        .status.connected {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .status.disconnected {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .status.processing {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+        
+        .results {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .results pre {
+            white-space: pre-wrap;
+            word-break: break-word;
+            font-size: 12px;
+        }
+        
+        .settings-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .upload-area {
+            border: 2px dashed #667eea;
+            border-radius: 8px;
+            padding: 30px;
+            text-align: center;
+            margin-bottom: 20px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        
+        .upload-area:hover {
+            background-color: #f8f9ff;
+        }
+        
+        .upload-area.dragover {
+            background-color: #e3f2fd;
+            border-color: #2196f3;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎯 YOLO Segmentation API</h1>
+            <p class="subtitle">Real-time object detection and segmentation demo</p>
+        </header>
+
+        <div class="demo-sections">
+            <!-- Image Upload Section -->
+            <div class="demo-card">
+                <h2>📷 Image Upload</h2>
+                
+                <div class="form-group">
+                    <div class="upload-area" id="uploadArea">
+                        <p>📁 Drag & drop an image here or click to select</p>
+                        <input type="file" id="imageInput" accept="image/*" style="display: none;">
+                    </div>
+                </div>
+
+                <div class="settings-grid">
+                    <div class="form-group">
+                        <label for="uploadModel">Model:</label>
+                        <select id="uploadModel">
+                            <option value="yolo11n-seg-custom-v7.pt">YOLO11n-custom-v7</option>
+                            <option value="yolo11n-seg.pt">YOLO11n-seg</option>
+                            <option value="yolo11s-seg.pt">YOLO11s-seg</option>
+                            <option value="yolo11m-seg.pt">YOLO11m-seg</option>
+                            <option value="yolo11l-seg.pt">YOLO11l-seg</option>
+                            <option value="yolo11x-seg.pt">YOLO11x-seg</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="uploadConfidence">Confidence:</label>
+                        <input type="number" id="uploadConfidence" min="0" max="1" step="0.05" value="0.25">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="uploadIOU">IOU Threshold:</label>
+                        <input type="number" id="uploadIOU" min="0" max="1" step="0.05" value="0.45">
+                    </div>
+                </div>
+
+                <button onclick="processUpload()" id="uploadBtn" disabled>🚀 Process Image</button>
+                <button onclick="processUploadWithVisualization()" id="uploadVisBtn" disabled>🎨 Process & Visualize</button>
+                
+                <div class="results" id="uploadResults" style="display: none;">
+                    <h4>Results:</h4>
+                    <pre id="uploadResultsText"></pre>
+                </div>
+                
+                <div class="results" id="uploadVisualization" style="display: none;">
+                    <h4>Annotated Image:</h4>
+                    <img id="uploadAnnotatedImage" style="max-width: 100%; border-radius: 8px; margin-top: 10px;">
+                </div>
+            </div>
+
+            <!-- WebSocket Streaming Section -->
+            <div class="demo-card">
+                <h2>🎥 WebSocket Streaming</h2>
+                
+                <div class="status disconnected" id="wsStatus">Disconnected</div>
+                
+                <div class="video-container">
+                    <video id="wsVideo" autoplay muted playsinline></video>
+                    <canvas id="wsCanvas" style="display: none;"></canvas>
+                </div>
+
+                <div class="settings-grid">
+                    <div class="form-group">
+                        <label for="wsModel">Model:</label>
+                        <select id="wsModel">
+                            <option value="yolo11n-seg-custom-v7.pt">YOLO11n-custom-v7</option>
+                            <option value="yolo11n-seg.pt">YOLO11n-seg</option>
+                            <option value="yolo11s-seg.pt">YOLO11s-seg</option>
+                            <option value="yolo11m-seg.pt">YOLO11m-seg</option>
+                            <option value="yolo11l-seg.pt">YOLO11l-seg</option>
+                            <option value="yolo11x-seg.pt">YOLO11x-seg</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="wsConfidence">Confidence:</label>
+                        <input type="number" id="wsConfidence" min="0" max="1" step="0.05" value="0.25">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="wsIOU">IOU Threshold:</label>
+                        <input type="number" id="wsIOU" min="0" max="1" step="0.05" value="0.45">
+                    </div>
+                </div>
+
+                <button onclick="toggleWebSocket()" id="wsBtn">🔗 Connect</button>
+                
+                <div class="results" id="wsResults" style="display: none;">
+                    <h4>Latest Results:</h4>
+                    <pre id="wsResultsText"></pre>
+                </div>
+            </div>
+
+            <!-- WebRTC Section -->
+            <div class="demo-card">
+                <h2>📡 WebRTC Streaming</h2>
+                
+                <div class="status disconnected" id="rtcStatus">Disconnected</div>
+                
+                <div class="video-container">
+                    <video id="rtcLocalVideo" autoplay muted playsinline></video>
+                    <video id="rtcRemoteVideo" autoplay playsinline style="display: none;"></video>
+                </div>
+
+                <div class="settings-grid">
+                    <div class="form-group">
+                        <label for="rtcModel">Model:</label>
+                        <select id="rtcModel">
+                            <option value="yolo11n-seg-custom-v7.pt">YOLO11n-custom-v7</option>
+                            <option value="yolo11n-seg.pt">YOLO11n-seg</option>
+                            <option value="yolo11s-seg.pt">YOLO11s-seg</option>
+                            <option value="yolo11m-seg.pt">YOLO11m-seg</option>
+                            <option value="yolo11l-seg.pt">YOLO11l-seg</option>
+                            <option value="yolo11x-seg.pt">YOLO11x-seg</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="rtcConfidence">Confidence:</label>
+                        <input type="number" id="rtcConfidence" min="0" max="1" step="0.05" value="0.25">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="rtcIOU">IOU Threshold:</label>
+                        <input type="number" id="rtcIOU" min="0" max="1" step="0.05" value="0.45">
+                    </div>
+                </div>
+
+                <button onclick="toggleWebRTC()" id="rtcBtn">📹 Start WebRTC</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
