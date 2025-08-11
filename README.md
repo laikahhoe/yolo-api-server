@@ -17,7 +17,7 @@ A high-performance REST + WebSocket/WebRTC API server for real-time object detec
 
 ```bash
 # Clone repository
-git clone <repository-url>
+git clone https://github.com/laikahhoe/yolo-api-server.git
 cd yolo-api-server
 
 # Install dependencies
@@ -74,7 +74,7 @@ ws.send(JSON.stringify({
 
 | Parameter | Default | Description |
 |-----------|---------|-------------|
-| model_name | yolo11n-seg.pt | YOLO model variant |
+| model_name | yolo11n-seg-custom-v7 | YOLO model variant |
 | confidence | 0.25 | Detection confidence threshold |
 | iou_threshold | 0.45 | NMS IOU threshold |
 
